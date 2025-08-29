@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PRETERN</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <style>
+        :root {
+            --bg-light: #f9fbfd;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --primary: #007bff;
+            --primary-light: #e6f2ff;
+            --accent-green: #28a745;
+            --border-color: #e2e8f0;
+            --shadow: 0 5px 20px rgba(0,0,0,0.05);
+            --radius-lg: 20px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* --- Global Styles --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-dark); }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+        /* --- Main Layout --- */
+        .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            flex-grow: 1;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: transform var(--transition);
+        }
+        .card:hover { transform: translateY(-4px); }
+
+        /* --- Header & Navigation --- */
+        header {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--text-dark);
+            z-index: 101;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: var(--bg-card); }
+        .btn-outline.header-btn {
+            background: transparent;
+            color: var(--bg-card);
+            border: 1px solid var(--text-muted);
+        }
+        .btn-outline.header-btn:hover {
+            background: var(--text-muted);
+            color: var(--text-dark);
+        }
+        
+        /* --- Video and Task Status --- */
+        .video-container {
+            position: relative;
+            aspect-ratio: 16/9;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: #000;
+        }
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .task-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+        .status-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .task-steps {
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+            margin-top: 2rem;
+            position: relative;
+            padding: 0 1rem;
+        }
+        .task-steps::before {
+            content: '';
+            position: absolute;
+            width: calc(100% - 2rem);
+            height: 2px;
+            background: var(--border-color);
+            top: 25px;
+            left: 1rem;
+            z-index: 1;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            z-index: 2;
+            transition: all 0.3s;
+        }
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--text-muted);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .step.completed .step-circle {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: white;
+        }
+        .step.active .step-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); }
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 99px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary { 
+            background: var(--primary); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            background: #0069d9; 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-outline { 
+            background: transparent; 
+            color: var(--text-dark); 
+            border: 1px solid var(--border-color); 
+        }
+        .btn-outline:hover { 
+            background: var(--primary-light); 
+            color: var(--primary); 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* --- Resources and Notes --- */
+        .resources-list li { margin-bottom: 0.75rem; }
+        .resources-list a {
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .resources-list a:hover { color: var(--primary); }
+        .notes-section textarea {
+            width: 100%;
+            min-height: 200px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-light);
+            color: var(--text-dark);
+            padding: 1rem;
+            resize: vertical;
+        }
+        .notes-status {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* --- Sticky Notes Style --- */
+        .sticky-note {
+            background: #fffacd;
+            padding: 2.5rem;
+            border: 1px solid #e0e0b3;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            position: relative;
+            margin-top: 1.5rem;
+        }
+        .sticky-note::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .notes-section {
+            transform: rotate(2deg);
+            transition: transform var(--transition);
+        }
+        .notes-section:hover {
+            transform: rotate(0deg);
+        }
+
+        /* --- Reaction Buttons --- */
+        .reaction-btn {
+            background: var(--primary-light);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+        .reaction-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .reaction-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        /* --- Comments List --- */
+        .comment-item {
+            background: var(--primary-light);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.75rem;
+            color: var(--text-dark);
+        }
+        .comment-item strong { color: var(--primary); }
+
+        /* --- Floating Buttons --- */
+        .floating-buttons {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 100;
+        }
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .floating-btn:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .floating-btn.chat { background: var(--primary); }
+        .floating-btn.add { background: var(--accent-green); }
+
+        /* --- Chatbot Modal --- */
+        .chatbot-modal {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            width: 350px;
+            height: 450px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: none;
+            flex-direction: column;
+            z-index: 99;
+            animation: slideUp 0.3s ease-out forwards;
+        }
+        .chatbot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--primary);
+            color: white;
+            border-top-left-radius: var(--radius-lg);
+            border-top-right-radius: var(--radius-lg);
+        }
+        .chatbot-header h3 { color: white; margin: 0; }
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .chatbot-body {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chatbot-message {
+            background: var(--primary-light);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            align-self: flex-start;
+        }
+        .chatbot-input {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .chatbot-input input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* --- Side Menu --- */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 300px;
+            background: var(--bg-card);
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            z-index: 200;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .side-menu.open {
+            transform: translateX(0);
+        }
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .menu-header h3 { margin: 0; }
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            border-radius: var(--radius-sm);
+            transition: background 0.2s, color 0.2s;
+        }
+        .menu-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .menu-link.active {
+            background: var(--primary);
+            color: white;
+        }
+        .menu-link.active .material-symbols-rounded {
+            color: white;
+        }
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 199;
+            display: none;
+        }
+        
+        /* --- Dropdowns --- */
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            width: 250px;
+            z-index: 98;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            padding: 1rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .dropdown.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            display: flex;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            transition: background 0.2s, color 0.2s;
+        }
+        .dropdown-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .dropdown-item.is-button {
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .dropdown-item.is-button:hover {
+            background: var(--primary-light);
+        }
+        .notification-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-item .time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .no-notifications {
+            text-align: center;
+            padding: 1rem 0;
+            color: var(--text-muted);
+        }
+        
+        /* --- Footer Styles --- */
+        footer {
+            background: var(--text-dark);
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            color: white;
+        }
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+        }
+        .footer-logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .footer-section h4 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--bg-card);
+        }
+        .footer-section a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: color 0.2s;
+        }
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .social-icons a {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            transition: color 0.2s;
+        }
+        .social-icons a:hover {
+            color: var(--primary);
+        }
+        .copyright {
+            margin-top: 2rem;
+            text-align: center;
+            width: 100%;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 0 1rem;
+            }
+            .card { padding: 1.5rem; }
+            .task-steps { justify-content: space-around; }
+            .task-steps::before { width: calc(100% - 2rem); left: 1rem; }
+            .chatbot-modal {
+                width: calc(100% - 4rem);
+                right: 2rem;
+                bottom: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="btn btn-outline header-btn" aria-label="Open menu" id="menuBtn">
+                <span class="material-symbols-rounded">menu</span>
+            </button>
+            <div class="logo">PRETERN</div>
+        </div>
+        <div style="position: relative; display: flex; gap: 1rem;">
+            <button class="btn btn-outline header-btn" aria-label="Notifications" id="notificationsBtn">
+                <span class="material-symbols-rounded">notifications</span>
+            </button>
+            <div class="dropdown" id="notificationsDropdown">
+                <div class="notification-item">
+                    <div>New comment on your project.</div>
+                    <div class="time">Just now</div>
+                </div>
+                <div class="notification-item">
+                    <div>Your teacher has graded the worksheet.</div>
+                    <div class="time">2 hours ago</div>
+                </div>
+                <div class="no-notifications">No new notifications.</div>
+            </div>
+            <button class="btn btn-outline header-btn" aria-label="Profile" id="profileBtn">
+                <span class="material-symbols-rounded">account_circle</span>
+            </button>
+            <div class="dropdown" id="profileDropdown" style="right: 0;">
+                <a href="#" class="dropdown-item">
+                    <span class="material-symbols-rounded">person</span>
+                    <span>Profile</span>
+                </a>
+                <a href="#" class="dropdown-item">
+                    <span class="material-symbols-rounded">settings</span>
+                    <span>Settings</span>
+                </a>
+                <button class="dropdown-item is-button">
+                    <span class="material-symbols-rounded">logout</span>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                    <div>
+                        <h1 style="margin: 0; font-size: 2rem;">Science Project: The Water Cycle</h1>
+                    </div>
+                </div>
+                
+                <p style="color: var(--text-muted); margin: 0 0 1.5rem;">Welcome to your Science Project on The Water Cycle. First, watch the video lesson below. As you watch, take notes in the 'My Notes' section to the right. After the video, you will complete the provided worksheet, which you can download from the Helpful Resources section. Remember to keep your explanation simple and include a labeled diagram. Once you have completed your work, upload your file and mark the task as done.</p>
+
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/1AuY64zK57E" allowfullscreen></iframe>
+                </div>
+
+                <div class="task-status-bar">
+                    <div style="font-weight: 500;">
+                        <span style="color: var(--text-muted);">Due Date:</span> September 5, 2025
+                    </div>
+                    <div class="status-badge">
+                        <span class="material-symbols-rounded" style="font-size: 1rem;">sync</span>
+                        <span id="statusText">In Progress</span>
+                    </div>
+                </div>
+
+                <div class="task-steps">
+                    <div class="step active" id="step-video">
+                        <div class="step-circle"><span class="material-symbols-rounded">play_circle</span></div>
+                        <p style="margin: 0; font-size: 0.9rem;">Watch video</p>
+                    </div>
+                    <div class="step" id="step-upload">
+                        <div class="step-circle"><span class="material-symbols-rounded">upload_file</span></div>
+                        <p style="margin: 0; font-size: 0.9rem;">Upload work</p>
+                    </div>
+                    <div class="step" id="step-complete">
+                        <div class="step-circle"><span class="material-symbols-rounded">task_alt</span></div>
+                        <p style="margin: 0; font-size: 0.9rem;">Complete</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+                    <input type="file" id="fileInput" style="display: none;">
+                    <button class="btn btn-primary" id="uploadFileBtn">Upload Work</button>
+                    <button class="btn btn-primary" id="markDoneBtn" style="display: none;">Mark as Done</button>
+                    <button class="btn btn-outline" id="resetStatusBtn">Reset Status</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <h2 style="margin: 0;">How was this lesson?</h2>
+                    <p style="color: var(--text-muted); margin: 0;">Your reaction helps the teacher.</p>
+                </div>
+                <div id="reactionButtons" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="reaction-btn" data-reaction="👍">👍</button>
+                    <button class="reaction-btn" data-reaction="❓">❓</button>
+                    <button class="reaction-btn" data-reaction="🔥">🔥</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin: 0;">Questions & Comments</h2>
+                <p style="color: var(--text-muted); margin: 0.5rem 0 1rem;">Ask a question or leave a note for your teacher. Teacher replies within 24h.</p>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <textarea id="commentInput" placeholder="Type here..." rows="4" style="width: 100%; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-light); color: var(--text-dark); resize: vertical;"></textarea>
+                    <button class="btn btn-primary" id="postCommentBtn" style="align-self: flex-end;">Post Comment</button>
+                </div>
+                <div id="commentsList" style="margin-top: 1.5rem;">
+                    </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                    <span class="material-symbols-rounded" style="color: var(--primary);">help_center</span>
+                    <h2 style="margin: 0;">Helpful Resources</h2>
+                </div>
+                <ul class="resources-list" style="list-style: none; padding: 0;">
+                    <li>
+                        <span class="material-symbols-rounded" style="font-size: 1.2rem; vertical-align: middle;">download</span>
+                        <a href="#">Download Worksheet (PDF)</a>
+                    </li>
+                    <li>
+                        <span class="material-symbols-rounded" style="font-size: 1.2rem; vertical-align: middle;">menu_book</span>
+                        <a href="#">Background Reading</a>
+                    </li>
+                    <li>
+                        <span class="material-symbols-rounded" style="font-size: 1.2rem; vertical-align: middle;">school</span>
+                        <a href="#">Project Rubric</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="margin: 0;">Focus Timer</h2>
+                    <div class="timer-display" id="timerDisplay">15:00</div>
+                </div>
+                <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem;">Start timer to focus for the estimated time.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-primary" id="startTimerBtn">Start</button>
+                    <button class="btn btn-outline" id="stopTimerBtn">Stop</button>
+                </div>
+            </div>
+
+            <div class="card sticky-note">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="margin: 0;">My Notes</h2>
+                    <span id="notesStatus" class="notes-status">Autosaved</span>
+                </div>
+                <p style="color: var(--text-muted); margin: 0.5rem 0 1rem;">Write notes while watching the video...</p>
+                <div class="notes-section">
+                    <textarea placeholder="Type here..." id="notesBox"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="floating-buttons">
+        <button class="floating-btn chat" aria-label="Open Chat" id="chatBtn">
+            <span class="material-symbols-rounded" style="font-size: 28px;">chat_bubble</span>
+        </button>
+        <button class="floating-btn add" aria-label="Upload Task" id="uploadTaskBtn">
+            <span class="material-symbols-rounded" style="font-size: 28px;">upload</span>
+        </button>
+    </div>
+
+    <div class="chatbot-modal" id="chatbotModal">
+        <div class="chatbot-header">
+            <h3>AI Chat Assistant</h3>
+            <button class="chatbot-close" id="closeChatBtn">&times;</button>
+        </div>
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-message">Hello! I'm your AI assistant. How can I help you with your project?</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" placeholder="Ask a question...">
+        </div>
+    </div>
+
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-header">
+            <h3>Navigation</h3>
+            <button class="btn btn-outline" aria-label="Close menu" id="closeMenuBtn">
+                <span class="material-symbols-rounded">close</span>
+            </button>
+        </div>
+        <a href="#" class="menu-link active">
+            <span class="material-symbols-rounded">dashboard</span>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="menu-link">
+            <span class="material-symbols-rounded">book</span>
+            <span>Courses</span>
+        </a>
+        <a href="#" class="menu-link">
+            <span class="material-symbols-rounded">person</span>
+            <span>Profile</span>
+        </a>
+        <a href="#" class="menu-link">
+            <span class="material-symbols-rounded">settings</span>
+            <span>Settings</span>
+        </a>
+        <a href="#" class="menu-link" style="margin-top: auto;">
+            <span class="material-symbols-rounded">logout</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <div class="footer-logo">PRETERN</div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0 0 1rem;">
+                    Learning made simple.
+                </p>
+                <div class="social-icons">
+                    <a href="#" aria-label="Twitter"><span class="material-symbols-rounded">stadia_controller</span></a>
+                    <a href="#" aria-label="Facebook"><span class="material-symbols-rounded">group</span></a>
+                    <a href="#" aria-label="Instagram"><span class="material-symbols-rounded">camera</span></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Navigation</h4>
+                <a href="#">Dashboard</a>
+                <a href="#">Courses</a>
+                <a href="#">Profile</a>
+            </div>
+            <div class="footer-section">
+                <h4>Help</h4>
+                <a href="#">About Us</a>
+                <a href="#">Contact</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 PRETERN. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = {
+                statusText: document.getElementById('statusText'),
+                stepVideo: document.getElementById('step-video'),
+                stepUpload: document.getElementById('step-upload'),
+                stepComplete: document.getElementById('step-complete'),
+                uploadFileBtn: document.getElementById('uploadFileBtn'),
+                markDoneBtn: document.getElementById('markDoneBtn'),
+                resetStatusBtn: document.getElementById('resetStatusBtn'),
+                fileInput: document.getElementById('fileInput'),
+                notesBox: document.getElementById('notesBox'),
+                notesStatus: document.getElementById('notesStatus'),
+                timerDisplay: document.getElementById('timerDisplay'),
+                startTimerBtn: document.getElementById('startTimerBtn'),
+                stopTimerBtn: document.getElementById('stopTimerBtn'),
+                reactionButtons: document.getElementById('reactionButtons'),
+                commentInput: document.getElementById('commentInput'),
+                postCommentBtn: document.getElementById('postCommentBtn'),
+                commentsList: document.getElementById('commentsList'),
+                chatBtn: document.getElementById('chatBtn'),
+                uploadTaskBtn: document.getElementById('uploadTaskBtn'),
+                chatbotModal: document.getElementById('chatbotModal'),
+                closeChatBtn: document.getElementById('closeChatBtn'),
+                menuBtn: document.getElementById('menuBtn'),
+                sideMenu: document.getElementById('sideMenu'),
+                closeMenuBtn: document.getElementById('closeMenuBtn'),
+                menuOverlay: document.getElementById('menuOverlay'),
+                notificationsBtn: document.getElementById('notificationsBtn'),
+                notificationsDropdown: document.getElementById('notificationsDropdown'),
+                profileBtn: document.getElementById('profileBtn'),
+                profileDropdown: document.getElementById('profileDropdown')
+            };
+
+            let timerInterval;
+            let timeLeft = 15 * 60; // 15 minutes in seconds
+            let currentTaskStep = 1; // 1: Watch, 2: Upload, 3: Complete
+
+            // --- Timer Functions ---
+            const formatTime = (seconds) => {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            };
+
+            const startTimer = () => {
+                if (timerInterval) return;
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        elements.timerDisplay.textContent = formatTime(timeLeft);
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        alert('Focus time complete!');
+                    }
+                }, 1000);
+            };
+
+            const stopTimer = () => {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            };
+
+            // --- Task Step Functions ---
+            const updateTaskStepUI = () => {
+                elements.stepVideo.classList.remove('active', 'completed');
+                elements.stepUpload.classList.remove('active', 'completed');
+                elements.stepComplete.classList.remove('active', 'completed');
+
+                if (currentTaskStep >= 1) {
+                    elements.stepVideo.classList.add('completed');
+                }
+                if (currentTaskStep === 1) {
+                    elements.stepVideo.classList.add('active');
+                    elements.statusText.textContent = 'In Progress';
+                    elements.uploadFileBtn.style.display = 'inline-block';
+                    elements.markDoneBtn.style.display = 'none';
+                    elements.resetStatusBtn.style.display = 'none';
+                } else if (currentTaskStep === 2) {
+                    elements.stepVideo.classList.add('completed');
+                    elements.stepUpload.classList.add('active');
+                    elements.statusText.textContent = 'Work Uploaded';
+                    elements.uploadFileBtn.style.display = 'none';
+                    elements.markDoneBtn.style.display = 'inline-block';
+                    elements.resetStatusBtn.style.display = 'inline-block';
+                } else if (currentTaskStep === 3) {
+                    elements.stepVideo.classList.add('completed');
+                    elements.stepUpload.classList.add('completed');
+                    elements.stepComplete.classList.add('completed');
+                    elements.statusText.textContent = 'Completed';
+                    elements.uploadFileBtn.style.display = 'none';
+                    elements.markDoneBtn.style.display = 'none';
+                    elements.resetStatusBtn.style.display = 'inline-block';
+                }
+            };
+
+            // --- Event Listeners ---
+            elements.startTimerBtn.addEventListener('click', startTimer);
+            elements.stopTimerBtn.addEventListener('click', stopTimer);
+
+            setTimeout(() => {
+                currentTaskStep = 1;
+                updateTaskStepUI();
+            }, 1000);
+
+            elements.uploadFileBtn.addEventListener('click', () => {
+                elements.fileInput.click();
+            });
+
+            elements.fileInput.addEventListener('change', (event) => {
+                if (event.target.files.length > 0) {
+                    alert('File uploaded: ' + event.target.files[0].name);
+                    currentTaskStep = 2;
+                    updateTaskStepUI();
+                }
+            });
+
+            elements.markDoneBtn.addEventListener('click', () => {
+                currentTaskStep = 3;
+                updateTaskStepUI();
+                alert('Task marked as Done!');
+            });
+            
+            elements.resetStatusBtn.addEventListener('click', () => {
+                currentTaskStep = 1;
+                updateTaskStepUI();
+                alert('Task status reset to "In Progress".');
+            });
+
+            // Notes auto-save
+            let saveTimeout;
+            elements.notesBox.addEventListener('input', () => {
+                elements.notesStatus.textContent = 'Saving...';
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    elements.notesStatus.textContent = 'Autosaved ' + new Date().toLocaleTimeString();
+                }, 1000);
+            });
+
+            // Reaction buttons
+            elements.reactionButtons.addEventListener('click', (event) => {
+                const target = event.target.closest('.reaction-btn');
+                if (target) {
+                    document.querySelectorAll('.reaction-btn').forEach(btn => btn.classList.remove('selected'));
+                    target.classList.add('selected');
+                    alert(`You reacted with: ${target.dataset.reaction}`);
+                }
+            });
+
+            // Comments section
+            elements.postCommentBtn.addEventListener('click', () => {
+                const commentText = elements.commentInput.value.trim();
+                if (commentText) {
+                    const newComment = document.createElement('div');
+                    newComment.classList.add('comment-item');
+                    newComment.innerHTML = `<strong>You:</strong> ${commentText}`;
+                    elements.commentsList.prepend(newComment);
+                    elements.commentInput.value = '';
+                    alert('Comment posted!');
+                }
+            });
+            
+            // --- Floating Buttons Logic ---
+            elements.chatBtn.addEventListener('click', () => {
+                elements.chatbotModal.style.display = 'flex';
+            });
+            elements.closeChatBtn.addEventListener('click', () => {
+                elements.chatbotModal.style.display = 'none';
+            });
+            elements.uploadTaskBtn.addEventListener('click', () => {
+                elements.fileInput.click();
+            });
+
+            // --- Side Menu Logic ---
+            elements.menuBtn.addEventListener('click', () => {
+                elements.sideMenu.classList.add('open');
+                elements.menuOverlay.style.display = 'block';
+            });
+            elements.closeMenuBtn.addEventListener('click', () => {
+                elements.sideMenu.classList.remove('open');
+                elements.menuOverlay.style.display = 'none';
+            });
+            elements.menuOverlay.addEventListener('click', () => {
+                elements.sideMenu.classList.remove('open');
+                elements.menuOverlay.style.display = 'none';
+            });
+
+            // --- Dropdown Logic ---
+            const toggleDropdown = (button, dropdown) => {
+                const isOpen = dropdown.classList.contains('open');
+                // Close all other dropdowns
+                document.querySelectorAll('.dropdown.open').forEach(dd => {
+                    if (dd !== dropdown) {
+                        dd.classList.remove('open');
+                    }
+                });
+                if (!isOpen) {
+                    dropdown.classList.add('open');
+                } else {
+                    dropdown.classList.remove('open');
+                }
+            };
+
+            elements.notificationsBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleDropdown(elements.notificationsBtn, elements.notificationsDropdown);
+            });
+            
+            elements.profileBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleDropdown(elements.profileBtn, elements.profileDropdown);
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!elements.notificationsDropdown.contains(event.target) && !elements.notificationsBtn.contains(event.target)) {
+                    elements.notificationsDropdown.classList.remove('open');
+                }
+                if (!elements.profileDropdown.contains(event.target) && !elements.profileBtn.contains(event.target)) {
+                    elements.profileDropdown.classList.remove('open');
+                }
+            });
+
+            // Initial UI update
+            updateTaskStepUI();
+            elements.timerDisplay.textContent = formatTime(timeLeft);
+        });
+    </script>
+</body>
+</html>

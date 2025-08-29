@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PRETERN Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-light: #f1f4f9;
+            --bg-card: #ffffff;
+            --text-dark: #374767;
+            --text-muted: #8590A6;
+            --primary-blue: #6079c0;
+            --primary-orange: #ff9144;
+            --primary-purple: #7b62c4;
+            --primary-green: #28a745;
+            --shadow: 0 4px 10px rgba(0,0,0,0.05);
+            --radius-lg: 1rem;
+            --radius-sm: 0.5rem;
+            --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --sidebar-width: 200px; /* Reduced sidebar width */
+            --sidebar-collapsed-width: 60px; /* New collapsed width */
+            --header-height: 60px; /* Reduced header height */
+            --footer-dark-bg: #23283E;
+            --footer-text-light: #e0e0e0;
+            --footer-text-muted: #a0a0a0;
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --bg-light: #2c313a;
+            --bg-card: #3a3f47;
+            --text-dark: #f0f0f0;
+            --text-muted: #b0b5bd;
+            --shadow: 0 4px 10px rgba(0,0,0,0.2);
+            --footer-dark-bg: #1a1e24; /* Darker footer in dark mode */
+            --footer-text-light: #c0c0c0;
+            --footer-text-muted: #808080;
+        }
+
+        /* --- Global Styles --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.4; /* Tighter line height */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            font-size: 0.9rem; /* Slightly smaller base font size */
+            transition: background-color var(--transition), color var(--transition); /* Smooth transition for dark mode */
+        }
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-dark); }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .material-symbols-rounded.filled { font-variation-settings: 'FILL' 1; }
+
+        /* --- Dashboard Layout --- */
+        .dashboard-layout {
+            display: flex;
+            flex-grow: 1;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-card);
+            padding: 1rem 0; /* Reduced padding */
+            flex-shrink: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            transition: width 0.3s ease-in-out, background-color var(--transition); /* Added transition for smooth collapse */
+        }
+        /* Collapsed Sidebar Styles */
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+            align-items: center; /* Center items in collapsed sidebar */
+        }
+
+        .sidebar-logo-section {
+            display: flex;
+            align-items: center;
+            padding: 0 1rem; /* Reduced padding */
+            margin-bottom: 1.5rem; /* Reduced margin */
+            gap: 0.3rem; /* Reduced gap */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+        .sidebar.collapsed .sidebar-logo-section {
+            padding: 1rem 0; /* Adjust padding for collapsed state */
+            justify-content: center; /* Center the icon */
+            width: 100%; /* Take full width to center */
+            margin-bottom: 1rem; /* Adjust margin */
+        }
+        .sidebar-logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem; /* Reduced font size */
+            font-weight: 700;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem; /* Reduced gap */
+            overflow: hidden; /* Hide text when collapsed */
+        }
+        /* Hide logo text when collapsed */
+        .sidebar.collapsed .sidebar-logo {
+            display: none; /* Hide the entire anchor element (logo text) */
+        }
+        /* The sidebarToggle ID is on the logo section itself, so no need for an explicit arrow toggle in collapsed state */
+        .sidebar-logo-icon {
+            font-size: 1.8rem; /* Reduced icon size */
+            color: var(--primary-blue);
+        }
+        .sidebar.collapsed .sidebar-logo .material-symbols-rounded {
+            margin-right: 0; /* Remove margin from icon when collapsed */
+        }
+
+        .sidebar-search {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem; /* Reduced padding */
+            margin: 0 1rem 1rem; /* Reduced margin */
+            border: 1px solid var(--bg-light);
+            border-radius: var(--radius-lg);
+            background: var(--bg-light);
+            transition: background-color var(--transition), border-color var(--transition);
+        }
+        /* Hide search input when collapsed */
+        .sidebar.collapsed .sidebar-search {
+            display: none; /* Hide the entire search bar when collapsed */
+        }
+        .sidebar-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.85rem; /* Reduced font size */
+            color: var(--text-dark);
+            flex-grow: 1;
+        }
+
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar-menu li {
+            margin-bottom: 0.1rem; /* Reduced margin */
+        }
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 1rem; /* Reduced padding */
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 0.85rem; /* Reduced font size */
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            position: relative;
+            cursor: pointer; /* Indicate it's clickable */
+        }
+        .sidebar-menu a:hover {
+            background-color: var(--bg-light);
+        }
+        .sidebar-menu a.active {
+            background-color: var(--primary-blue);
+            color: white;
+            border-left: 3px solid var(--primary-blue);
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            margin: 0 0.8rem; /* Reduced margin */
+            padding-left: 1rem; /* Adjusted padding */
+        }
+        .sidebar.collapsed .sidebar-menu a.active {
+            margin: 0.1rem auto; /* Center active item */
+            width: 40px; /* Fit icon width */
+            border-radius: 50%;
+            padding: 0.6rem;
+            border-left: none; /* Remove left border */
+            justify-content: center;
+        }
+        .sidebar-menu a.active .material-symbols-rounded {
+            color: white;
+        }
+        .sidebar-menu a .material-symbols-rounded {
+            font-size: 1.3rem; /* Reduced icon size */
+            margin-right: 0.8rem; /* Reduced margin */
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+        .sidebar.collapsed .sidebar-menu a .material-symbols-rounded {
+            margin-right: 0; /* No margin when collapsed */
+        }
+        .sidebar-menu a .badge {
+            background-color: var(--primary-orange);
+            color: white;
+            font-size: 0.7rem; /* Reduced font size */
+            padding: 0.1rem 0.4rem; /* Reduced padding */
+            border-radius: 50%;
+            line-height: 1;
+            margin-left: auto;
+        }
+        /* Hide menu item text and badges when collapsed */
+        .sidebar.collapsed .sidebar-menu a span:not(.material-symbols-rounded) {
+            display: none;
+        }
+        .sidebar.collapsed .sidebar-menu a .badge {
+            display: none;
+        }
+        
+        .sidebar-user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* Reduced gap */
+            padding: 0.8rem 1rem; /* Reduced padding */
+            margin-top: auto;
+            border-top: 1px solid var(--bg-light);
+            transition: border-color var(--transition);
+        }
+        /* Hide user info when collapsed */
+        .sidebar.collapsed .sidebar-user-info {
+            display: none;
+        }
+
+        /* --- Main Content Wrapper --- */
+        .main-content-wrapper {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        .main-content-wrapper.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.5rem; /* Reduced padding */
+            background: var(--bg-card); /* Changed to white background */
+            height: var(--header-height);
+            box-shadow: var(--shadow); /* Added shadow for separation */
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .header-search {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border: 1px solid #e0e0e0; /* Light border */
+            border-radius: var(--radius-lg);
+            background: #f8f9fa; /* Light background for search */
+            width: 300px; /* Fixed width for search bar */
+            transition: background-color var(--transition), border-color var(--transition);
+        }
+        body.dark-mode .header-search {
+            border-color: var(--bg-light);
+            background: var(--bg-light);
+        }
+        .header-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            flex-grow: 1;
+        }
+        .header-search .material-symbols-rounded {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem; /* Increased gap between icons */
+        }
+        .header-icon-wrapper {
+            position: relative;
+            /* Removed background, padding, shadow from here */
+            cursor: pointer;
+            display: flex; /* To center icon better */
+            align-items: center;
+            justify-content: center;
+            padding: 0.3rem; /* Added padding for larger tap area */
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        .header-icon-wrapper:hover {
+            background-color: var(--bg-light);
+        }
+        .header-icon-wrapper .material-symbols-rounded {
+            font-size: 1.5rem; /* Larger icons */
+            color: var(--text-muted); /* Muted color for icons */
+            transition: color 0.2s;
+        }
+        .header-icon-wrapper:hover .material-symbols-rounded {
+            color: var(--primary-blue); /* Hover effect */
+        }
+        .header-icon-wrapper .badge {
+            position: absolute;
+            top: -4px; /* Adjusted position */
+            right: -4px; /* Adjusted position */
+            background-color: var(--primary-orange);
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.05rem 0.3rem;
+            border-radius: 50%;
+            line-height: 1;
+            min-width: 16px; /* Ensure badge is round for single digits */
+            text-align: center;
+        }
+        .header-profile-picture {
+            width: 35px; /* Reduced size */
+            height: 35px; /* Reduced size */
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary-blue);
+            cursor: pointer;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+        .header-profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Main Content Area --- */
+        .container {
+            flex-grow: 1;
+            padding: 1.5rem; /* Reduced padding */
+        }
+        /* New styling for dynamic content sections */
+        .dynamic-content-section {
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            min-height: 400px; /* Ensure some height for content */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .dynamic-content-section h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary-blue);
+        }
+        .dynamic-content-section p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 250px; /* Main content and right sidebar with reduced width */
+            gap: 1.5rem; /* Reduced gap */
+        }
+        .main-dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem; /* Reduced gap */
+        }
+
+        .kpi-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Adjusted min-width for more cards per row */
+            gap: 1rem; /* Reduced gap */
+        }
+        .kpi-card {
+            background-color: var(--bg-card);
+            padding: 1rem; /* Reduced padding */
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem; /* Reduced gap */
+            white-space: nowrap; /* Prevent wrapping */
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .kpi-card-icon {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 0.6rem; /* Reduced padding */
+            border-radius: var(--radius-sm);
+            font-size: 1.5rem; /* Reduced icon size */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .kpi-card-icon.hours { background-color: #7b62c4; }
+        .kpi-card-icon.courses { background-color: #28a745; }
+        .kpi-card-icon.time { background-color: #ff9144; }
+
+        .kpi-card-content {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .kpi-card-content .label {
+            font-size: 0.75rem; /* Reduced font size */
+            color: var(--text-muted);
+            margin-bottom: 0.1rem; /* Reduced margin */
+        }
+        .kpi-card-content .value {
+            font-size: 1.1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .kpi-card-trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.75rem; /* Reduced font size */
+            font-weight: 500;
+            color: var(--primary-green);
+        }
+        .kpi-card-trend .material-symbols-rounded {
+            font-size: 0.9rem; /* Reduced icon size */
+            margin-right: 0.1rem; /* Reduced margin */
+        }
+
+        .main-content-row-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Adjusted minmax for congestion */
+            gap: 1.5rem; /* Consistent gap */
+        }
+
+        .chart-card {
+            background-color: var(--bg-card);
+            padding: 1.2rem; /* Reduced padding */
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem; /* Reduced margin */
+        }
+        .chart-card-header h3 {
+            margin: 0;
+            font-size: 1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .chart-card-header .tabs {
+            display: flex;
+            gap: 0.3rem; /* Reduced gap */
+        }
+        .chart-card-header .tabs span {
+            font-size: 0.75rem; /* Reduced font size */
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem 0.8rem; /* Increased padding for better touch target */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .chart-card-header .tabs span.active {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        .chart-card-header .tabs span:hover:not(.active) {
+            background-color: var(--bg-light);
+        }
+        .chart-container {
+            position: relative;
+            height: 180px; /* Reduced height */
+        }
+
+        .details-card .details-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.4rem 0; /* Reduced padding */
+            border-bottom: 1px solid var(--bg-light);
+            transition: border-color var(--transition);
+        }
+        .details-card .details-row:last-child {
+            border-bottom: none;
+        }
+        .details-card .details-label {
+            font-size: 0.85rem; /* Reduced font size */
+            color: var(--text-muted);
+        }
+        .details-card .details-value {
+            font-size: 0.85rem; /* Reduced font size */
+            font-weight: 500;
+        }
+
+        .latest-users-card .user-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem; /* Reduced gap */
+            padding: 0.6rem 0; /* Reduced padding */
+            border-bottom: 1px solid var(--bg-light);
+            transition: border-color var(--transition);
+        }
+        .latest-users-card .user-item:last-child {
+            border-bottom: none;
+        }
+        .latest-users-card .user-avatar {
+            width: 35px; /* Reduced size */
+            height: 35px; /* Reduced size */
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .latest-users-card .user-details {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .latest-users-card .user-name {
+            font-weight: 600;
+            font-size: 0.85rem; /* Reduced font size */
+        }
+        .latest-users-card .user-stats {
+            font-size: 0.75rem; /* Reduced font size */
+            color: var(--text-muted);
+            white-space: nowrap; /* Prevent wrapping */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .latest-users-card .user-actions {
+            display: flex;
+            gap: 0.3rem; /* Reduced gap */
+        }
+        .latest-users-card .user-action-icon {
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.3rem; /* Slightly larger for better touch */
+            padding: 0.2rem; /* Added padding for touch area */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s;
+        }
+        .latest-users-card .user-action-icon:hover {
+            background-color: var(--bg-light);
+        }
+
+        /* Right Sidebar Content */
+        .right-sidebar-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem; /* Reduced gap */
+        }
+        .right-sidebar-unified-box {
+            background-color: var(--bg-card);
+            padding: 1rem; /* Padding for the entire box */
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem; /* Space between individual cards inside the unified box */
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+
+
+        .profile-card {
+            background-color: transparent; /* Remove background, it's now part of the parent box */
+            padding: 0; /* Remove padding, handled by parent box */
+            border-radius: 0;
+            box-shadow: none; /* Remove shadow */
+            text-align: center;
+        }
+        .profile-card .profile-picture {
+            width: 70px; /* Reduced size */
+            height: 70px; /* Reduced size */
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 0.8rem; /* Reduced margin */
+            border: 3px solid var(--primary-blue);
+        }
+        .profile-card .profile-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-card .name {
+            font-size: 1.1rem; /* Reduced font size */
+            font-weight: 600;
+            margin-bottom: 0.1rem; /* Reduced margin */
+        }
+        .profile-card .title {
+            font-size: 0.8rem; /* Reduced font size */
+            color: var(--text-muted);
+        }
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin-top: 1.2rem; /* Reduced margin */
+            border-top: 1px solid var(--bg-light);
+            padding-top: 0.8rem; /* Reduced padding */
+            transition: border-color var(--transition);
+        }
+        .profile-stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-right: 1px solid var(--bg-light);
+            white-space: nowrap; /* Prevent wrapping */
+            transition: border-color var(--transition);
+        }
+        .profile-stat-item:last-child {
+            border-right: none;
+        }
+        .profile-stat-item .value {
+            font-weight: 600;
+            font-size: 1rem; /* Reduced font size */
+        }
+        .profile-stat-item .label {
+            font-size: 0.7rem; /* Reduced font size */
+            color: var(--text-muted);
+        }
+        .profile-menu {
+            list-style: none;
+            padding: 0;
+            margin-top: 1.2rem; /* Reduced margin */
+            text-align: left;
+        }
+        .profile-menu li {
+            margin-bottom: 0.4rem;
+        }
+        .profile-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem; /* Reduced gap */
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.85rem; /* Reduced font size */
+            font-weight: 500;
+            padding: 0.4rem 0; /* Added padding for touch area */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .profile-menu a:hover {
+            background-color: var(--bg-light);
+        }
+        .profile-menu a .material-symbols-rounded {
+            font-size: 1.2rem; /* Reduced icon size */
+            color: var(--primary-blue);
+        }
+        .profile-menu a.goals .material-symbols-rounded { color: #f28b82; }
+        .profile-menu a.monthly-plan .material-symbols-rounded { color: #81c995; }
+        .profile-menu a.users .material-symbols-rounded { color: #a170e8; }
+
+
+        .professional-status-card {
+            background-color: var(--bg-card); /* Keep background for now as it's outside the unified box */
+            padding: 1.2rem; /* Reduced padding */
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .professional-status-card h3 {
+            margin: 0 0 0.8rem; /* Reduced margin */
+            font-size: 1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .professional-status-card .status-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem; /* Reduced font size */
+            color: var(--text-muted);
+            margin-bottom: 0.6rem; /* Reduced margin */
+            white-space: nowrap; /* Prevent wrapping */
+        }
+        .professional-status-card .status-details span {
+            font-size: 0.8rem; /* Reduced font size */
+        }
+        .professional-status-card .status-details span:first-child {
+            font-weight: normal;
+        }
+        .professional-status-chart-wrapper {
+            position: relative;
+            height: 120px; /* Reduced height */
+            width: 120px; /* Reduced width */
+            margin: 0.8rem auto; /* Reduced margin */
+        }
+        .professional-status-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            line-height: 1.1; /* Tighter line height */
+        }
+        .professional-status-center-value {
+            font-size: 1.5rem; /* Reduced font size */
+            font-weight: 700;
+            margin: 0;
+        }
+        .professional-status-center-label {
+            font-size: 0.65rem; /* Reduced font size */
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .quick-actions-card {
+            background-color: transparent; /* Remove background */
+            padding: 0; /* Remove padding */
+            border-radius: 0;
+            box-shadow: none; /* Remove shadow */
+        }
+        .quick-actions-card h3 {
+            margin: 0 0 0.8rem; /* Reduced margin */
+            font-size: 1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem; /* Reduced gap */
+        }
+        .quick-action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem; /* Reduced gap */
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.65rem; /* Reduced font size */
+            font-weight: 500;
+            white-space: nowrap; /* Prevent wrapping */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0.5rem 0.2rem; /* Added padding to increase tap area */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .quick-action-item:hover {
+            background-color: var(--bg-light);
+        }
+        .quick-action-icon {
+            background-color: var(--bg-light);
+            padding: 0.6rem; /* Reduced padding */
+            border-radius: var(--radius-sm);
+            font-size: 1.3rem; /* Reduced icon size */
+            color: var(--text-muted);
+        }
+
+        .success-rate-card {
+            background-color: transparent; /* Remove background */
+            padding: 0; /* Remove padding */
+            border-radius: 0;
+            box-shadow: none; /* Remove shadow */
+        }
+        .success-rate-card h3 {
+            margin: 0 0 0.8rem; /* Reduced margin */
+            font-size: 1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .success-rate-progress-bar {
+            width: 100%;
+            height: 6px; /* Reduced height */
+            background-color: var(--bg-light);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-bottom: 0.4rem; /* Reduced margin */
+            transition: background-color var(--transition);
+        }
+        .success-rate-progress {
+            height: 100%;
+            width: 75%; /* Example width */
+            background-color: var(--primary-green);
+            border-radius: var(--radius-sm);
+        }
+        .success-rate-percentage {
+            font-weight: 600;
+            font-size: 0.9rem; /* Reduced font size */
+            text-align: right;
+            color: var(--primary-green);
+        }
+
+        .upcoming-courses-card {
+            background-color: transparent; /* Remove background */
+            padding: 0; /* Remove padding */
+            border-radius: 0;
+            box-shadow: none; /* Remove shadow */
+        }
+        .upcoming-courses-card h3 {
+            margin: 0 0 0.8rem; /* Reduced margin */
+            font-size: 1rem; /* Reduced font size */
+            font-weight: 600;
+        }
+        .upcoming-course-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem; /* Reduced gap */
+            margin-bottom: 0.8rem; /* Reduced margin */
+            padding: 0.3rem 0; /* Added padding for touch area */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .upcoming-course-item:hover {
+            background-color: var(--bg-light);
+        }
+        .upcoming-course-item:last-child {
+            margin-bottom: 0;
+        }
+        .upcoming-course-item .material-symbols-rounded {
+            background-color: var(--bg-light);
+            padding: 0.5rem; /* Reduced padding */
+            border-radius: var(--radius-sm);
+            font-size: 1.3rem; /* Reduced icon size */
+            color: var(--text-muted);
+        }
+        .upcoming-course-item .course-details {
+            display: flex;
+            flex-direction: column;
+        }
+        .upcoming-course-item .course-name {
+            font-weight: 500;
+            font-size: 0.85rem; /* Reduced font size */
+            white-space: nowrap; /* Prevent wrapping */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .upcoming-course-item .course-time {
+            font-size: 0.75rem; /* Reduced font size */
+            color: var(--text-muted);
+            white-space: nowrap; /* Prevent wrapping */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Assign Task and Notifications Section Specific Styles */
+        .assign-task-card {
+            background-color: var(--bg-card);
+            padding: 1.2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .assign-task-card h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .assign-task-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .assign-task-table th, .assign-task-table td {
+            text-align: left;
+            padding: 0.6rem 0.4rem;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--bg-light);
+            transition: border-color var(--transition);
+        }
+        .assign-task-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding-bottom: 0.8rem;
+        }
+        .assign-task-table tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .status-done { background-color: #e6f7d9; color: var(--primary-green); }
+        .status-pending { background-color: #fff0db; color: var(--primary-orange); }
+        .status-suspended { background-color: #ffe6e6; color: #dc3545; }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 6px;
+            background-color: var(--bg-light);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            position: relative;
+            transition: background-color var(--transition);
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-blue);
+            border-radius: var(--radius-sm);
+        }
+        .progress-bar.blue { background-color: var(--primary-blue); }
+        .progress-bar.orange { background-color: var(--primary-orange); }
+        .progress-bar.red { background-color: #dc3545; }
+
+
+        .notifications-card {
+            background-color: var(--bg-card);
+            padding: 1.2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: background-color var(--transition), box-shadow var(--transition);
+        }
+        .notifications-card h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--bg-light);
+            transition: border-color var(--transition);
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .notification-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+        }
+        .notification-message {
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        .notification-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer Styles */
+        footer {
+            margin-top: 1.5rem;
+            padding: 2rem 1.5rem; /* Increased padding for better spacing */
+            background-color: var(--footer-dark-bg);
+            color: var(--footer-text-light);
+            font-size: 0.8rem;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr; /* Adjust grid for three columns */
+            gap: 2rem; /* Spacing between columns */
+            align-items: flex-start; /* Align content to the top of each grid item */
+            transition: background-color var(--transition), color var(--transition);
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .footer-logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            display: inline-block; /* Ensure padding works correctly */
+            padding: 0.3rem 0; /* Added padding for touch area */
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s;
+        }
+        .footer-logo:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .footer-slogan {
+            font-size: 0.85rem;
+            color: var(--footer-text-muted);
+            margin-bottom: 1rem;
+        }
+        .footer-social-icons {
+            display: flex;
+            gap: 1rem;
+        }
+        .footer-social-icon {
+            color: var(--primary-blue);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0.3rem; /* Added padding for touch area */
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        .footer-social-icon:hover {
+            color: var(--primary-orange);
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .footer-section h4 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--footer-text-light);
+        }
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+        .footer-section a {
+            color: var(--footer-text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+            display: inline-block; /* Ensure padding works correctly */
+            padding: 0.2rem 0; /* Added padding for touch area */
+            border-radius: var(--radius-sm);
+        }
+        .footer-section a:hover {
+            color: var(--primary-blue);
+            text-decoration: underline;
+        }
+
+        .footer-bottom-bar {
+            grid-column: 1 / -1; /* Span all columns */
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--footer-text-muted);
+            font-size: 0.8rem;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                width: var(--sidebar-width);
+            }
+            .main-content-wrapper {
+                margin-left: var(--sidebar-width);
+            }
+            footer {
+                grid-template-columns: 1fr 1fr; /* Adjust footer to 2 columns on medium screens */
+            }
+            .footer-brand {
+                grid-column: 1 / -1; /* Brand spans full width */
+                align-items: center;
+                text-align: center;
+            }
+            .footer-social-icons {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                width: 280px;
+                box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content-wrapper {
+                margin-left: 0;
+            }
+            .header-search { width: 100%; } /* Full width search on small screens */
+            .header-right { gap: 0.5rem; }
+            .header-icon-wrapper .material-symbols-rounded { font-size: 1.3rem; } /* Smaller icons on small screens */
+            .header-profile-picture { width: 30px; height: 30px; } /* Smaller profile picture */
+            .kpi-cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); /* Further reduced for very small screens */
+                gap: 0.8rem;
+            }
+            .main-content-row-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            .main-content-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .chart-card {
+                padding: 1rem;
+            }
+            .latest-users-card .user-stats {
+                white-space: normal; /* Allow wrapping on very small screens for readability */
+                text-overflow: clip;
+            }
+            footer {
+                grid-template-columns: 1fr; /* Stack columns on small screens */
+                padding: 1.5rem;
+                gap: 1.5rem;
+            }
+            .footer-brand, .footer-section {
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo-section" id="sidebarToggle">
+                <span class="material-symbols-rounded sidebar-logo-icon filled">apps</span>
+                <a href="#" class="sidebar-logo">PRETERN</a>
+            </div>
+
+            <div class="sidebar-search">
+                <span class="material-symbols-rounded">search</span>
+                <input type="text" placeholder="Search">
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" data-page="dashboard"><span class="material-symbols-rounded">dashboard</span><span>Dashboard</span></a></li>
+                    <li><a href="#" data-page="orders"><span class="material-symbols-rounded">assignment</span><span>Orders</span><span class="badge">3</span></a></li>
+                    <li><a href="#" data-page="messages"><span class="material-symbols-rounded">mail</span><span>Messages</span><span class="badge">5</span></a></li>
+                    <li><a href="#" data-page="news"><span class="material-symbols-rounded">newspaper</span><span>News</span></a></li>
+                    <li><a href="#" data-page="analytics"><span class="material-symbols-rounded">analytics</span><span>Analytics</span></a></li>
+                    <li><a href="#" data-page="schedule"><span class="material-symbols-rounded">calendar_month</span><span>Schedule</span></a></li>
+                    <li><a href="#" data-page="settings-sidebar"><span class="material-symbols-rounded">settings</span><span>Settings</span></a></li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-user-info">
+                <div class="profile-picture">
+                    <img src="https://placehold.co/40x40/ccc/white?text=JS" alt="PRETERN User">
+                </div>
+                <div class="sidebar-user-details">
+                    <span class="name">PRETERN User</span>
+                    <span class="email">user@pretern.com</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-content-wrapper" id="mainContentWrapper">
+            <!-- Header -->
+            <header>
+                <div class="header-search">
+                    <span class="material-symbols-rounded">search</span>
+                    <input type="text" placeholder="Search">
+                </div>
+                <div class="header-right">
+                    <div class="header-icon-wrapper" id="darkModeToggle">
+                        <span class="material-symbols-rounded">dark_mode</span>
+                    </div>
+                    <div class="header-icon-wrapper" data-action="show-notifications">
+                        <span class="material-symbols-rounded">notifications</span>
+                        <span class="badge">25</span>
+                    </div>
+                    <div class="header-icon-wrapper" data-action="show-settings">
+                        <span class="material-symbols-rounded">settings</span>
+                    </div>
+                    <div class="header-profile-picture" data-action="show-profile">
+                        <img src="https://placehold.co/40x40/ccc/white?text=PU" alt="PRETERN User">
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <div id="main-content-display">
+                    <!-- Dashboard content will be loaded here dynamically -->
+                    <!-- Initial Dashboard Content (duplicated for dynamic load demonstration) -->
+                    <div class="main-content-grid">
+                        <div class="main-dashboard-content">
+                            <!-- KPI Cards Section -->
+                            <div class="kpi-cards-grid">
+                                <div class="kpi-card">
+                                    <span class="material-symbols-rounded kpi-card-icon hours">schedule</span>
+                                    <div class="kpi-card-content">
+                                        <span class="label">Total Hours</span>
+                                        <span class="value">46 hrs 30 mins</span>
+                                        <span class="kpi-card-trend"><span class="material-symbols-rounded">arrow_upward</span>+ 25.12%</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-card">
+                                    <span class="material-symbols-rounded kpi-card-icon courses">auto_stories</span>
+                                    <div class="kpi-card-content">
+                                        <span class="label">Total Courses</span>
+                                        <span class="value">140</span>
+                                        <span class="kpi-card-trend"><span class="material-symbols-rounded">arrow_upward</span>+ 15.0%</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-card">
+                                    <span class="material-symbols-rounded kpi-card-icon time">timer</span>
+                                    <div class="kpi-card-content">
+                                        <span class="label">Total Time</span>
+                                        <span class="value">8 hours 20 min</span>
+                                        <span class="kpi-card-trend"><span class="material-symbols-rounded">arrow_upward</span>+ 55.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lessons Completed Chart & Details Card -->
+                            <div class="main-content-row-grid">
+                                <div class="chart-card">
+                                    <div class="chart-card-header">
+                                        <h3>Lessons Completed</h3>
+                                        <div class="tabs">
+                                            <span>Day</span>
+                                            <span class="active">Week</span>
+                                            <span>Month</span>
+                                        </div>
+                                    </div>
+                                    <div class="chart-container">
+                                        <canvas id="lessonsCompletedChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <div class="chart-card details-card">
+                                    <div class="chart-card-header">
+                                        <h3>Details</h3>
+                                    </div>
+                                    <div class="details-row">
+                                        <span class="details-label">Previous Close</span>
+                                        <span class="details-value">4,334.32</span>
+                                    </div>
+                                    <div class="details-row">
+                                        <span class="details-label">Year Range</span>
+                                        <span class="details-value">2019-2022</span>
+                                    </div>
+                                    <div class="details-row">
+                                        <span class="details-label">Time Range</span>
+                                        <span class="details-value">12:00 hrs</span>
+                                    </div>
+                                    <div class="details-row">
+                                        <span class="details-label">Market Cap</span>
+                                        <span class="details-value">$23.7 USD</span>
+                                    </div>
+                                    <div class="details-row">
+                                        <span class="details-label">PE Ratio</span>
+                                        <span class="details-value">62.73</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Latest Users Card & Professional Status Card in same row -->
+                            <div class="main-content-row-grid">
+                                <div class="chart-card latest-users-card">
+                                    <div class="chart-card-header">
+                                        <h3>Latest Users</h3>
+                                        <a href="#" style="font-size: 0.85rem; color: var(--primary-blue); text-decoration: none;">View All</a>
+                                    </div>
+                                    <div class="user-item">
+                                        <img src="https://placehold.co/40x40/ccc/white?text=PS" alt="PRETERN User" class="user-avatar">
+                                        <div class="user-details">
+                                            <span class="user-name">PRETERN User 1</span>
+                                            <span class="user-stats">24 Purchases | 123 Likes</span>
+                                        </div>
+                                        <div class="user-actions">
+                                            <span class="material-symbols-rounded user-action-icon">mail</span>
+                                            <span class="material-symbols-rounded user-action-icon">phone</span>
+                                        </div>
+                                    </div>
+                                    <div class="user-item">
+                                        <img src="https://placehold.co/40x40/ccc/white?text=PS" alt="PRETERN User" class="user-avatar">
+                                        <div class="user-details">
+                                            <span class="user-name">PRETERN User 2</span>
+                                            <span class="user-stats">20 Purchases | 112 Likes</span>
+                                        </div>
+                                        <div class="user-actions">
+                                            <span class="material-symbols-rounded user-action-icon">mail</span>
+                                            <span class="material-symbols-rounded user-action-icon">phone</span>
+                                        </div>
+                                    </div>
+                                    <div class="user-item">
+                                        <img src="https://placehold.co/40x40/ccc/white?text=PS" alt="PRETERN User" class="user-avatar">
+                                        <div class="user-details">
+                                            <span class="user-name">PRETERN User 3</span>
+                                            <span class="user-stats">29 Purchases | 15.6 K Likes</span>
+                                        </div>
+                                        <div class="user-actions">
+                                            <span class="material-symbols-rounded user-action-icon">mail</span>
+                                            <span class="material-symbols-rounded user-action-icon">phone</span>
+                                        </div>
+                                    </div>
+                                    <div class="user-item">
+                                        <img src="https://placehold.co/40x40/ccc/white?text=PS" alt="PRETERN User" class="user-avatar">
+                                        <div class="user-details">
+                                            <span class="user-name">PRETERN User 4</span>
+                                            <span class="user-stats">29 Purchases | 15.6 K Likes</span>
+                                        </div>
+                                        <div class="user-actions">
+                                            <span class="material-symbols-rounded user-action-icon">mail</span>
+                                            <span class="material-symbols-rounded user-action-icon">phone</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="professional-status-card">
+                                    <h3>Your Professional Status</h3>
+                                    <div class="status-details">
+                                        <span>Current Level</span>
+                                        <span>Current Hours</span>
+                                    </div>
+                                    <div class="status-details">
+                                        <span style="font-weight: 600;">Expert</span>
+                                        <span style="font-weight: 600;">46 Hrs 30 mins</span>
+                                    </div>
+                                    <div class="professional-status-chart-wrapper">
+                                        <canvas id="professionalStatusChart"></canvas>
+                                        <div class="professional-status-center-text">
+                                            <p class="professional-status-center-value">46</p>
+                                            <p class="professional-status-center-label">Hrs 30 mins<br>Spent in June 2022</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- New Assign Task and Notifications Section -->
+                            <div class="main-content-row-grid">
+                                <div class="assign-task-card">
+                                    <h3>Assign Task</h3>
+                                    <table class="assign-task-table">
+                                        <thead>
+                                            <tr>
+                                                <th>S.No.</th>
+                                                <th>Task</th>
+                                                <th>Assigned Professors</th>
+                                                <th>Status</th>
+                                                <th>Progress</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Working Design report</td>
+                                                <td>Herman Beck</td>
+                                                <td><span class="status-badge status-done">Done</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar blue" style="width: 85%;"></div></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Fees Collection report</td>
+                                                <td>Emma Watson</td>
+                                                <td><span class="status-badge status-pending">Pending</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar orange" style="width: 40%;"></div></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>Management report</td>
+                                                <td>Mary Adams</td>
+                                                <td><span class="status-badge status-pending">Pending</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar orange" style="width: 60%;"></div></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td>4</td>
+                                                <td>Library book status</td>
+                                                <td>Caleb Richards</td>
+                                                <td><span class="status-badge status-suspended">Suspended</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar red" style="width: 20%;"></div></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td>5</td>
+                                                <td>Placement status</td>
+                                                <td>June Lane</td>
+                                                <td><span class="status-badge status-pending">Pending</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar orange" style="width: 75%;"></div></div></td>
+                                            </tr>
+                                            <tr>
+                                                <td>6</td>
+                                                <td>Working Design report</td>
+                                                <td>Herman Beck</td>
+                                                <td><span class="status-badge status-done">Done</span></td>
+                                                <td><div class="progress-bar-wrapper"><div class="progress-bar blue" style="width: 90%;"></div></div></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="notifications-card">
+                                    <h3>Notifications</h3>
+                                    <div class="notification-item">
+                                        <img src="https://placehold.co/35x35/ccc/white?text=DR" alt="Dr sultads" class="notification-avatar">
+                                        <div class="notification-content">
+                                            <span class="notification-message">Dr sultads Send you Photo</span>
+                                            <span class="notification-time">29 Jan 2024 - 10:25 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item">
+                                        <img src="https://placehold.co/35x35/ccc/white?text=RE" alt="Report created" class="notification-avatar">
+                                        <div class="notification-content">
+                                            <span class="notification-message">Report created successfully</span>
+                                            <span class="notification-time">29 Jan 2024 - 10:26 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item">
+                                        <img src="https://placehold.co/35x35/ccc/white?text=REM" alt="Reminder" class="notification-avatar">
+                                        <div class="notification-content">
+                                            <span class="notification-message">Reminder : Treatment Time!</span>
+                                            <span class="notification-time">29 Jan 2024 - 10:26 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item">
+                                        <img src="https://placehold.co/35x35/ccc/white?text=DR" alt="Dr sultads" class="notification-avatar">
+                                        <div class="notification-content">
+                                            <span class="notification-message">Dr sultads Send you Photo</span>
+                                            <span class="notification-time">29 Jan 2024 - 10:25 AM</span>
+                                        </div>
+                                    </div>
+                                    <div class="notification-item">
+                                        <img src="https://placehold.co/35x35/ccc/white?text=RE" alt="Report created" class="notification-avatar">
+                                        <div class="notification-content">
+                                            <span class="notification-message">Report created successfully</span>
+                                            <span class="notification-time">29 Jan 2024 - 10:26 AM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Sidebar Content - Now Unified -->
+                        <div class="right-sidebar-content">
+                            <div class="right-sidebar-unified-box">
+                                <!-- Profile Card -->
+                                <div class="profile-card">
+                                    <div class="profile-picture">
+                                        <img src="https://placehold.co/80x80/ccc/white?text=PU" alt="PRETERN User">
+                                    </div>
+                                    <p class="name">PRETERN User</p>
+                                    <p class="title">UI UX Designer</p>
+                                    <div class="profile-stats-grid">
+                                        <div class="profile-stat-item">
+                                            <span class="value">250</span>
+                                            <span class="label">Courses</span>
+                                        </div>
+                                        <div class="profile-stat-item">
+                                            <span class="value">140</span>
+                                            <span class="label">Completed</span>
+                                        </div>
+                                        <div class="profile-stat-item">
+                                            <span class="value">12</span>
+                                            <span class="label">Awards</span>
+                                        </div>
+                                    </div>
+                                    <ul class="profile-menu">
+                                        <li><a href="#" class="goals"><span class="material-symbols-rounded filled">flag</span>Goals</a></li>
+                                        <li><a href="#" class="monthly-plan"><span class="material-symbols-rounded filled">credit_card</span>Monthly Plan</a></li>
+                                        <li><a href="#" class="users"><span class="material-symbols-rounded filled">group</span>Users</a></li>
+                                    </ul>
+                                </div>
+
+                                <!-- Quick Actions Card -->
+                                <div class="quick-actions-card">
+                                    <h3>Quick Actions</h3>
+                                    <div class="quick-actions-grid">
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">folder</span>
+                                            Files
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">mail</span>
+                                            Mail
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">description</span>
+                                            Reports
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">settings</span>
+                                            Settings
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">group</span>
+                                            Users
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">event</span>
+                                            Events
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">cloud</span>
+                                            Backup
+                                        </a>
+                                        <a href="#" class="quick-action-item">
+                                            <span class="material-symbols-rounded quick-action-icon">add</span>
+                                            New Task
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Success Rate Card -->
+                                <div class="success-rate-card">
+                                    <h3>Success Rate</h3>
+                                    <div class="success-rate-progress-bar">
+                                        <div class="success-rate-progress" style="width: 75%;"></div>
+                                    </div>
+                                    <p class="success-rate-percentage">75%</p>
+                                </div>
+
+                                <!-- Upcoming Courses Card -->
+                                <div class="upcoming-courses-card">
+                                    <h3>Upcoming Courses</h3>
+                                    <div id="courseRecommendationsOutput">
+                                        <div class="upcoming-course-item">
+                                            <span class="material-symbols-rounded">manage_accounts</span>
+                                            <div class="course-details">
+                                                <span class="course-name">Management</span>
+                                                <span class="course-time">10:00 AM to 11:00 AM</span>
+                                            </div>
+                                        </div>
+                                        <div class="upcoming-course-item">
+                                            <span class="material-symbols-rounded">design_services</span>
+                                            <div class="course-details">
+                                                <span class="course-name">UX Designing</span>
+                                                <span class="course-time">11:00 AM to 12:00 PM</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer -->
+            <footer>
+                <div class="footer-brand">
+                    <a href="#" class="footer-logo">PRETERN</a>
+                    <p class="footer-slogan">Learning made simple.</p>
+                    <div class="footer-social-icons">
+                        <span class="material-symbols-rounded footer-social-icon">sports_esports</span>
+                        <span class="material-symbols-rounded footer-social-icon">person</span>
+                        <span class="material-symbols-rounded footer-social-icon">public</span>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Navigation</h4>
+                    <ul>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Courses</a></li>
+                        <li><a href="#">Profile</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Help</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-bottom-bar">
+                    © 2025 PRETERN. All rights reserved.
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Chart Initializations ---
+            const initCharts = () => {
+                // Destroy existing charts if they exist to prevent re-rendering issues
+                if (window.lessonsCompletedChartInstance) {
+                    window.lessonsCompletedChartInstance.destroy();
+                }
+                if (window.professionalStatusChartInstance) {
+                    window.professionalStatusChartInstance.destroy();
+                }
+
+                // Lessons Completed Chart
+                const lessonsCompletedCtx = document.getElementById('lessonsCompletedChart');
+                if (lessonsCompletedCtx) {
+                    window.lessonsCompletedChartInstance = new Chart(lessonsCompletedCtx.getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: ['1', '2', '3', '4', '5', '6'],
+                            datasets: [{
+                                label: 'Lessons',
+                                data: [200, 250, 276, 260, 280, 290],
+                                borderColor: '#6079c0',
+                                backgroundColor: 'rgba(96, 121, 192, 0.2)',
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#6079c0',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        title: function() { return ''; }, // Hide title
+                                        label: function(context) {
+                                            return ` ${context.raw} May 7`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: { display: false },
+                                    border: { display: false }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                                    border: { display: false }
+                                }
+                            },
+                            elements: {
+                                line: {
+                                    borderWidth: 2
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Professional Status Chart
+                const professionalStatusCtx = document.getElementById('professionalStatusChart');
+                if (professionalStatusCtx) {
+                    window.professionalStatusChartInstance = new Chart(professionalStatusCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Spent', 'Remaining'],
+                            datasets: [{
+                                data: [46.5, (100 - 46.5)], /* Assuming 100 is max, 46.5 is 46 hrs 30 mins */
+                                backgroundColor: ['#6079c0', '#e9ecef'],
+                                hoverBackgroundColor: ['#495e9b', '#d3d8dd'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '80%',
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { enabled: false }
+                            }
+                        }
+                    });
+                }
+            };
+
+            // Call initCharts initially
+            initCharts();
+
+            // --- Sidebar Toggle Functionality ---
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContentWrapper = document.getElementById('mainContentWrapper');
+            const sidebarLogo = document.querySelector('.sidebar-logo');
+
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+                mainContentWrapper.classList.toggle('sidebar-collapsed');
+
+                // Toggle visibility of PRETERN text in sidebar logo
+                if (sidebar.classList.contains('collapsed')) {
+                    sidebarLogo.style.display = 'none';
+                } else {
+                    sidebarLogo.style.display = 'flex';
+                }
+            });
+
+            // --- Dark Mode Toggle ---
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const darkModeIcon = darkModeToggle.querySelector('.material-symbols-rounded');
+
+            darkModeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                // Update icon based on mode
+                if (document.body.classList.contains('dark-mode')) {
+                    darkModeIcon.textContent = 'light_mode';
+                } else {
+                    darkModeIcon.textContent = 'dark_mode';
+                }
+                // Reinitialize charts to apply new colors if applicable (Chart.js doesn't auto-update colors from CSS variables)
+                initCharts();
+            });
+
+            // --- Dynamic Content Loading for Main Area ---
+            const mainContentDisplay = document.getElementById('main-content-display');
+
+            // Store initial dashboard content HTML to easily revert
+            const initialDashboardContent = mainContentDisplay.innerHTML;
+
+            // Function to load content based on page type
+            const loadContent = (pageType) => {
+                let contentHTML = '';
+                switch (pageType) {
+                    case 'dashboard':
+                        contentHTML = initialDashboardContent;
+                        // Reinitialize charts when dashboard is loaded
+                        setTimeout(initCharts, 0); // Use setTimeout to ensure DOM is updated before chart init
+                        break;
+                    case 'orders':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>📦 Orders Management</h2>
+                                <p>View and manage all your customer orders here.</p>
+                                <p><em>(More detailed order listing and filters would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'messages':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>📧 Messages & Inbox</h2>
+                                <p>Check your inbox and communicate with your team.</p>
+                                <p><em>(Message list and compose functionality would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'news':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>📰 Latest News & Updates</h2>
+                                <p>Stay informed with the latest news from PRETERN.</p>
+                                <p><em>(News articles and announcements would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'analytics':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>📈 Analytics & Reports</h2>
+                                <p>Gain insights into your performance with detailed analytics.</p>
+                                <p><em>(Interactive charts and data tables would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'schedule':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>🗓️ Schedule & Calendar</h2>
+                                <p>Organize your tasks and view your upcoming events.</p>
+                                <p><em>(Calendar view and event management would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'settings-sidebar': // From sidebar
+                    case 'settings': // From header
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>⚙️ Account Settings</h2>
+                                <p>Manage your preferences, security, and account details.</p>
+                                <p><em>(User preferences, profile settings, privacy options would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'notifications':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>🔔 Your Notifications</h2>
+                                <p>Catch up on all your recent alerts and updates.</p>
+                                <p><em>(A scrollable list of notifications would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    case 'profile':
+                        contentHTML = `
+                            <div class="dynamic-content-section">
+                                <h2>👤 User Profile</h2>
+                                <p>View and edit your personal information and achievements.</p>
+                                <p><em>(Detailed profile info, edit options, public/private view toggle would go here)</em></p>
+                            </div>
+                        `;
+                        break;
+                    default:
+                        contentHTML = initialDashboardContent; // Fallback to dashboard
+                        setTimeout(initCharts, 0);
+                        break;
+                }
+                mainContentDisplay.innerHTML = contentHTML;
+            };
+
+            // --- Sidebar Navigation Links ---
+            const sidebarLinks = document.querySelectorAll('.sidebar-menu a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (event) => {
+                    event.preventDefault(); // Prevent default link behavior
+                    // Remove active class from all links
+                    sidebarLinks.forEach(item => item.classList.remove('active'));
+                    // Add active class to the clicked link
+                    link.classList.add('active');
+                    // Load content based on data-page attribute
+                    const pageType = link.getAttribute('data-page');
+                    loadContent(pageType);
+                });
+            });
+
+            // --- Header Action Buttons ---
+            document.querySelectorAll('.header-icon-wrapper[data-action], .header-profile-picture[data-action]').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const action = button.getAttribute('data-action');
+                    let pageType;
+                    switch(action) {
+                        case 'show-notifications': pageType = 'notifications'; break;
+                        case 'show-settings': pageType = 'settings'; break;
+                        case 'show-profile': pageType = 'profile'; break;
+                        default: pageType = 'dashboard'; break;
+                    }
+                    loadContent(pageType);
+
+                    // Deactivate all sidebar links when a header action is clicked (optional, but logical)
+                    sidebarLinks.forEach(item => item.classList.remove('active'));
+                });
+            });
+
+            // Set initial active state for dashboard on load
+            document.querySelector('.sidebar-menu a[data-page="dashboard"]').classList.add('active');
+        });
+    </script>
+</body>
+</html>

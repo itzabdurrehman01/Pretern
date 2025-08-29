@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Register - Pre-tern</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .auth-container {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transition: max-width 0.3s ease-in-out;
+        }
+        .register-form-container {
+             max-width: 480px;
+        }
+        .forgot-password-form-container {
+            max-width: 420px;
+        }
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1abc9c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            line-height: 1;
+        }
+        .logo .material-symbols-rounded {
+            font-size: 2.5rem;
+            color: #1abc9c;
+            margin-right: 0.5rem;
+        }
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            color: #374767;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            font-size: 0.95rem;
+            color: #8590A6;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            color: #374767;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #1abc9c;
+            box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
+        }
+        .checkbox-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            color: #8590A6;
+            cursor: pointer;
+        }
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 0.5rem;
+            accent-color: #1abc9c;
+        }
+        .auth-link {
+            color: #6079c0;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+        .auth-button {
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .auth-button:hover {
+            background-color: #16a085;
+            transform: translateY(-1px);
+        }
+        .auth-button:active {
+            transform: translateY(0);
+        }
+        .toggle-text {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #8590A6;
+        }
+        .toggle-text a {
+            color: #6079c0;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .toggle-text a:hover {
+            text-decoration: underline;
+        }
+        .shape-green-light {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80px;
+            height: 80px;
+            background-color: rgba(26, 188, 156, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite alternate;
+        }
+        .shape-purple-light {
+            position: absolute;
+            bottom: 15%;
+            right: 10%;
+            width: 60px;
+            height: 60px;
+            background-color: rgba(123, 98, 196, 0.1);
+            border-radius: 50%;
+            animation: float 7s ease-in-out infinite alternate-reverse;
+        }
+        .shape-yellow-light {
+            position: absolute;
+            top: 30%;
+            right: 5%;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 206, 86, 0.1);
+            border-radius: 50%;
+            animation: float 5s ease-in-out infinite alternate;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-10px) translateX(5px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+        .auth-form {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 500px) {
+            .auth-container {
+                padding: 1.5rem;
+                border-radius: 1rem;
+            }
+            .logo {
+                font-size: 1.8rem;
+                margin-bottom: 1rem;
+            }
+            .logo .material-symbols-rounded {
+                font-size: 2rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 1.5rem;
+            }
+            .input-field {
+                padding: 0.7rem 0.9rem;
+                font-size: 0.9rem;
+            }
+            .checkbox-group {
+                font-size: 0.8rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .toggle-text {
+                margin-top: 1.5rem;
+            }
+            .shape-green-light, .shape-purple-light, .shape-yellow-light {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shape-green-light"></div>
+    <div class="shape-purple-light"></div>
+    <div class="shape-yellow-light"></div>
+
+    <div class="auth-container" id="authContainer">
+        <div class="logo">
+            <span class="material-symbols-rounded">psychology_alt</span>
+            Pre-tern
+        </div>
+
+        <div id="loginForm" class="auth-form active">
+            <h1>Welcome Back!</h1>
+            <p class="subtitle">Log in to continue your learning journey.</p>
+            <form>
+                <div class="form-group">
+                    <input type="email" id="loginEmail" class="input-field" placeholder="Email Address" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="loginPassword" class="input-field" placeholder="Password" required>
+                </div>
+                <div class="checkbox-group">
+                    <label for="remember">
+                        <input type="checkbox" id="remember"> Remember me
+                    </label>
+                    <a href="#" class="auth-link" id="showForgotPassword">Forgot password?</a>
+                </div>
+                <button type="submit" class="auth-button">Login</button>
+            </form>
+            <p class="toggle-text">Don't have an account? <a href="#" id="showRegister">Register now</a></p>
+        </div>
+
+        <div id="registerForm" class="auth-form">
+            <h1>Join Pre-tern!</h1>
+            <p class="subtitle">Create your account to start exploring challenges.</p>
+            <form>
+                <div class="form-group">
+                    <input type="text" id="registerFullName" class="input-field" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="registerEmail" class="input-field" placeholder="Email Address" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="registerPassword" class="input-field" placeholder="Password" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="registerConfirmPassword" class="input-field" placeholder="Confirm Password" required>
+                </div>
+                <button type="submit" class="auth-button">Register</button>
+            </form>
+            <p class="toggle-text">Already have an account? <a href="#" id="showLogin">Login here</a></p>
+        </div>
+
+        <div id="forgotPasswordForm" class="auth-form">
+            <h1>Reset Your Password</h1>
+            <p class="subtitle">Enter your email address and we'll send you a reset link.</p>
+            <form>
+                <div class="form-group">
+                    <input type="email" id="forgotPasswordEmail" class="input-field" placeholder="Email Address" required>
+                </div>
+                <button type="submit" class="auth-button">Send Reset Link</button>
+            </form>
+            <p class="toggle-text">Remembered your password? <a href="#" id="showLoginFromForgot">Login here</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+            const showRegisterLink = document.getElementById('showRegister');
+            const showLoginLink = document.getElementById('showLogin');
+            const showForgotPasswordLink = document.getElementById('showForgotPassword');
+            const showLoginFromForgotLink = document.getElementById('showLoginFromForgot');
+            const authContainer = document.getElementById('authContainer');
+
+            const switchForm = (showForm) => {
+                loginForm.classList.remove('active');
+                registerForm.classList.remove('active');
+                forgotPasswordForm.classList.remove('active');
+                
+                authContainer.classList.remove('register-form-container', 'forgot-password-form-container');
+
+                if (showForm === 'register') {
+                    registerForm.classList.add('active');
+                    authContainer.classList.add('register-form-container');
+                    document.title = 'Register - Pre-tern';
+                } else if (showForm === 'forgotPassword') {
+                    forgotPasswordForm.classList.add('active');
+                    authContainer.classList.add('forgot-password-form-container');
+                    document.title = 'Forgot Password - Pre-tern';
+                } else {
+                    loginForm.classList.add('active');
+                    document.title = 'Login - Pre-tern';
+                }
+            };
+
+            showRegisterLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                switchForm('register');
+            });
+
+            showLoginLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                switchForm('login');
+            });
+
+            showForgotPasswordLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                switchForm('forgotPassword');
+            });
+
+            showLoginFromForgotLink.addEventListener('click', (event) => {
+                event.preventDefault();
+                switchForm('login');
+            });
+        });
+    </script>
+</body>
+</html>

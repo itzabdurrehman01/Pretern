@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PRETERN - The Future of Learning</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <style>
+        :root {
+            --bg-light: #f9fbfd;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --primary: #007bff;
+            --primary-light: #e6f2ff;
+            --accent-green: #28a745;
+            --border-color: #e2e8f0;
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            --radius-lg: 20px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* --- Global Styles --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            
+            /* Background Image */
+            background-image: url('https://picsum.photos/1920/1080?random=1');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* Overlay to make text readable */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(249, 251, 253, 0.85);
+            z-index: -1;
+        }
+
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; color: var(--text-dark); }
+        h2 { font-size: 2.5rem; text-align: center; }
+        h3 { font-size: 1.5rem; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        section { padding: 5rem 0; }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 99px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+        }
+        .btn-primary { 
+            background: var(--primary); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            background: #0069d9; 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+            z-index: 101;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: var(--primary); text-decoration: none; }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 6rem 0;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            max-width: 900px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.2;
+            background: linear-gradient(to right, var(--text-dark), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+        .hero-image {
+            max-width: 800px; 
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 4rem auto 0;
+            display: block;
+            border: 1px solid var(--border-color);
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1rem; }
+            header { flex-direction: column; gap: 1rem; padding: 1rem; }
+        }
+
+        /* --- Client Logos Section --- */
+        .logos-section {
+            background: var(--bg-card);
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .logos-section h4 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin: 0 0 2rem;
+        }
+        .logo-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3rem;
+        }
+        .logo-grid img {
+            max-height: 40px;
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: opacity 0.2s, filter 0.2s;
+        }
+        .logo-grid img:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        /* --- How It Works Section --- */
+        .how-it-works { background: var(--bg-light); }
+        .how-it-works .steps-grid {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+        .how-it-works .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 250px;
+        }
+        .how-it-works .step-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        .how-it-works h3 { margin-bottom: 0.5rem; }
+
+        /* --- Features Section --- */
+        .features-section { background: var(--bg-card); }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+        .feature-card {
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: transform var(--transition), box-shadow var(--transition);
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+        }
+        .feature-card:hover { transform: translateY(-8px); box-shadow: var(--shadow); }
+        .feature-icon { font-size: 3rem; color: var(--primary); margin-bottom: 1rem; }
+        .features-section .section-subtitle { text-align: center; font-size: 1.1rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 4rem; }
+        
+        /* --- Testimonial Section --- */
+        .testimonials-section { background: var(--primary); color: white; }
+        .testimonials-section h2 { color: white; margin-bottom: 1rem; }
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            text-align: center;
+        }
+        .testimonial-text { font-size: 1.2rem; font-style: italic; margin: 0 0 1rem; }
+        .testimonial-author { font-weight: 600; font-size: 1rem; opacity: 0.8; }
+
+        /* --- Pricing Section --- */
+        .pricing-section { background: var(--bg-light); }
+        .pricing-section h2 { margin-bottom: 1rem; }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+            align-items: center;
+        }
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+        .pricing-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .pricing-card.highlighted {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .pricing-card.highlighted .btn-primary, .pricing-card.highlighted h3, .pricing-card.highlighted p { color: white; }
+        .pricing-card h3 { margin-bottom: 1rem; }
+        .pricing-card .price { font-size: 3rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .pricing-card .price small { font-size: 1rem; font-weight: 400; }
+        .pricing-card ul { list-style: none; padding: 0; margin: 2rem 0; }
+        .pricing-card li { margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .pricing-card li .material-symbols-rounded { color: var(--accent-green); font-size: 1.2rem; }
+        .pricing-card.highlighted li .material-symbols-rounded { color: #fff; }
+
+        /* --- FAQ Section --- */
+        .faq-section { background: var(--bg-card); }
+        .faq-section h2 { margin-bottom: 3rem; }
+        .faq-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            cursor: pointer;
+        }
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .faq-question span {
+            transition: transform 0.2s;
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+            padding-top: 0;
+            color: var(--text-muted);
+        }
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding-top: 1rem;
+        }
+        .faq-item.active .faq-question span {
+            transform: rotate(180deg);
+        }
+
+        /* --- Call to Action Section --- */
+        .cta-section { text-align: center; background: var(--primary); color: white; }
+        .cta-section h2 { margin-bottom: 1rem; color: white; }
+        .cta-section p { font-size: 1.1rem; max-width: 700px; margin: 0 auto 2.5rem; }
+        .cta-section .btn-light { background-color: white; color: var(--primary); }
+        .cta-section .btn-light:hover { background-color: #f0f0f0; transform: translateY(-2px); }
+
+        /* --- Footer --- */
+        footer { background: var(--text-dark); padding: 3rem 2rem; color: white; }
+        .footer-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+        .footer-section { flex: 1; min-width: 200px; }
+        .footer-section h4 { font-weight: 600; margin-top: 0; margin-bottom: 1rem; color: white; }
+        .footer-section a { display: block; color: var(--text-muted); text-decoration: none; margin-bottom: 0.5rem; transition: color 0.2s; }
+        .footer-section a:hover { color: var(--primary); }
+        .copyright { margin-top: 2rem; text-align: center; width: 100%; color: var(--text-muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">PRETERN</a>
+        <a href="#" class="btn btn-primary">Sign Up Free</a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>The All-in-One Platform for Seamless Education.</h1>
+                <p>PRETERN simplifies learning and teaching with powerful tools for class management, interactive lessons, and effortless task tracking.</p>
+                <a href="#" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Start Your Free Trial</a>
+                <img src="1.jpeg" alt="PRETERN Dashboard Preview" class="hero-image">
+            </div>
+        </section>
+
+        <section class="logos-section">
+            <div class="container">
+                <h4>Trusted by educators and students at these institutions</h4>
+                <div class="logo-grid">
+                    <img src="https://placehold.co/150x50/e6f2ff/007bff?text=School+A" alt="School A Logo">
+                    <img src="https://placehold.co/150x50/e6f2ff/007bff?text=College+B" alt="College B Logo">
+                    <img src="https://placehold.co/150x50/e6f2ff/007bff?text=Academy+C" alt="Academy C Logo">
+                    <img src="https://placehold.co/150x50/e6f2ff/007bff?text=University+D" alt="University D Logo">
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <div class="container">
+                <h2>How PRETERN Works</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto; color: var(--text-muted);">
+                    Get started with PRETERN in just three simple steps.
+                </p>
+                <div class="steps-grid">
+                    <div class="step">
+                        <div class="step-icon"><span class="material-symbols-rounded">person_add</span></div>
+                        <h3>1. Create Your Account</h3>
+                        <p>Sign up for free and create your personal or classroom account in minutes.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon"><span class="material-symbols-rounded">group_add</span></div>
+                        <h3>2. Join a Class</h3>
+                        <p>Easily join your teacher's class with a unique code and start your journey.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon"><span class="material-symbols-rounded">check_circle</span></div>
+                        <h3>3. Start Learning</h3>
+                        <p>Access your lessons, complete tasks, and track your progress all in one place.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="container">
+                <h2>Why Choose PRETERN?</h2>
+                <p class="section-subtitle">A platform built for students and teachers, designed to make every step of the educational journey easier.</p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">auto_stories</span>
+                        <h3>Comprehensive Lessons</h3>
+                        <p>Access a rich library of interactive video lessons and resources to deepen your understanding of any subject.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">pending_actions</span>
+                        <h3>Effortless Task Management</h3>
+                        <p>Stay on top of your assignments with a clear overview of due dates, progress, and submissions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">diversity_3</span>
+                        <h3>Seamless Communication</h3>
+                        <p>Connect with your teachers and classmates through our integrated communication tools for instant feedback.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">chat</span>
+                        <h3>AI-Powered Assistant</h3>
+                        <p>Get instant answers to your study questions and receive personalized guidance with our smart AI assistant.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">bar_chart_4_bars</span>
+                        <h3>Track Your Progress</h3>
+                        <p>Visualize your academic growth with intuitive dashboards and analytics that show you how far you've come.</p>
+                    </div>
+                    <div class="feature-card">
+                        <span class="material-symbols-rounded feature-icon">devices</span>
+                        <h3>Learn Anywhere, Anytime</h3>
+                        <p>Access PRETERN from any device, with a design that is optimized for both mobile and desktop.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="testimonials-section">
+            <div class="container">
+                <h2>Trusted by Students & Educators</h2>
+                <div class="testimonial-grid">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"PRETERN has completely transformed how I manage my courses. The intuitive design and powerful features have saved me countless hours. It's a game-changer for modern education."</p>
+                        <p class="testimonial-author">Mrs. Khan <span>(High School Teacher)</span></p>
+                    </div>
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"I no longer have to worry about missing deadlines or losing my assignments. PRETERN keeps me organized and focused on my studies. A must-have for every student!"</p>
+                        <p class="testimonial-author">John S. <span>(Student)</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="pricing-section">
+            <div class="container">
+                <h2>Simple & Transparent Pricing</h2>
+                <p style="text-align: center; color: var(--text-muted); max-width: 600px; margin: 0 auto 3rem;">
+                    Find the perfect plan that fits your needs. Start with a free trial, no credit card required.
+                </p>
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <h3>Free</h3>
+                        <p class="price">$0<small>/mo</small></p>
+                        <p style="color: var(--text-muted);">Perfect for individual students to get started.</p>
+                        <ul>
+                            <li><span class="material-symbols-rounded">check_circle</span> Unlimited Lessons</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Task Management</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Basic Dashboard</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Limited File Storage</li>
+                        </ul>
+                        <a href="#" class="btn btn-primary">Choose Plan</a>
+                    </div>
+                    <div class="pricing-card highlighted">
+                        <h3>Pro</h3>
+                        <p style="color: white; opacity: 0.8; font-weight: 500;">Most Popular</p>
+                        <p class="price">$9<small>/mo</small></p>
+                        <p style="opacity: 0.8;">Unlock advanced features for a complete experience.</p>
+                        <ul>
+                            <li><span class="material-symbols-rounded">check_circle</span> Everything in Free</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Advanced Analytics</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> AI-Powered Assistant</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Unlimited Storage</li>
+                        </ul>
+                        <a href="#" class="btn btn-light" style="background: white; color: var(--primary);">Choose Plan</a>
+                    </div>
+                    <div class="pricing-card">
+                        <h3>Team</h3>
+                        <p class="price">$29<small>/mo</small></p>
+                        <p style="color: var(--text-muted);">For teachers and schools to manage multiple classes.</p>
+                        <ul>
+                            <li><span class="material-symbols-rounded">check_circle</span> Everything in Pro</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Admin Dashboard</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Classroom Management</li>
+                            <li><span class="material-symbols-rounded">check_circle</span> Teacher Support</li>
+                        </ul>
+                        <a href="#" class="btn btn-primary">Choose Plan</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq-section">
+            <div class="container">
+                <h2>Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Is PRETERN really free to start?
+                            <span class="material-symbols-rounded">keyboard_arrow_down</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Yes, our Free plan allows you to sign up and get started with no credit card required. You can upgrade to a paid plan at any time to unlock more features.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What makes PRETERN different from other platforms?
+                            <span class="material-symbols-rounded">keyboard_arrow_down</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>PRETERN is an all-in-one solution that combines task management, interactive lessons, and seamless communication in one intuitive platform, making it a complete solution for both students and teachers.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Do you offer discounts for educational institutions?
+                            <span class="material-symbols-rounded">keyboard_arrow_down</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Yes, we offer special pricing and tailored plans for schools and universities. Please contact our sales team for more information.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container">
+                <h2>Ready to Start Your Journey?</h2>
+                <p>Join thousands of students and educators who are already using PRETERN to simplify learning and teaching.</p>
+                <a href="#" class="btn btn-light" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Get Started for Free</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <a href="#" class="logo">PRETERN</a>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0.5rem 0 1rem;">
+                    Learning made simple.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h4>Navigation</h4>
+                <a href="#">Features</a>
+                <a href="#">Pricing</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2025 PRETERN. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                document.querySelectorAll('.faq-item').forEach(el => {
+                    el.classList.remove('active');
+                });
+                
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
